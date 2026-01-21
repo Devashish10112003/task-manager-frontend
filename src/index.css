@@ -1,0 +1,420 @@
+header{
+    font-size: 1.5rem;
+    font-weight: 575;
+    font-family: sans-serif;
+    color: #111827;
+    padding: 1rem;
+    padding-left: 8.4rem;
+    background-color: white;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+
+.container{
+    padding: 2.4rem 6.4rem;
+    background-color: #f9fafb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.tabs {
+  display: flex;
+  gap: 16px;
+  width: 95%;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb; 
+}
+
+.tab-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-size: medium;
+  color: #4b5563; /* gray-600 */
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab-button:hover {
+  color: #111827; /* gray-900 */
+}
+
+.tab-active {
+  border-bottom-color: #3b82f6; /* blue-500 */
+  color: #2563eb; /* blue-600 */
+}
+
+.tab-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.todo-container{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+}
+
+.card-container{
+    padding: 14px;
+    padding-top: 2px;
+    background-color: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.8rem;
+    height: 550px;
+}
+
+.card-container-heading{
+  font-family: sans-serif;
+  margin-top: 20px;
+  padding-left: 0.5rem;
+  font-weight: 550;
+  font-size: large;
+}
+
+.card{
+    width: 250px;
+    font-family: sans-serif;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 4%;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.card p{
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.card-icon{
+  width: 16px;
+  color: gray;
+  padding-left: 8px;
+}
+
+
+
+.card-icon:hover{
+  color: red;
+}
+
+.card-div-1{
+  display: flex;
+  padding: 1rem 0.4rem;
+  justify-content: space-between;
+
+}
+
+.card-div-1-1{
+  margin-right: 0.8rem;
+}
+
+.card-div-2{
+  display: flex;
+  padding: 0.4rem 0rem;
+  border-bottom: 1px solid lightgray;
+}
+
+.card-div-3{
+  display: flex;
+  font-size: small;
+  padding-bottom: 10px;
+  
+}
+
+.card-div-3>div{
+  flex:1
+}
+
+.card-div-3 p{
+  padding-top:10px;
+  padding-right: 10px;
+  color:#6b7280;
+}
+
+.card-div-3 select{
+  margin-top: 5px;
+  width: 90%;
+  padding: 5px; 
+
+}
+
+.date{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.date>p{
+  font-size:12px;
+  color:#6b7280
+}
+
+.date-icon{
+  color:#6b7280;
+  height: 12px;
+}
+
+.add-button{
+    padding: 8px 16px;
+    background: #2563eb;
+    border: none;
+    color: white;
+    border-radius: 12px;
+    font-size: medium;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+.add-button p{
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 2px;
+  padding-left: 10px;
+}
+
+.priority{
+  background: #dbeafe; 
+  color: #1e40af;   
+
+
+  font-size: small;
+  padding: 4px 10px;
+  border-radius: 2px;
+  margin-right: 0.5rem;
+
+}
+
+.Low{
+  background: #dbeafe; 
+  color: #1e40af;   
+  
+}
+
+.Medium{
+  background-color: #dcfce7;
+  color: #166534;    
+  
+}
+
+.High{
+  background: #fef9c3; 
+  color: #854d0e;   
+}
+
+.Critical{
+  background: #fee2e2;  
+  color: #991b1b;
+}
+
+.add-button-container{
+    display: flex;
+    gap: 16px;
+    width: 95%;
+    justify-content: flex-end;
+    margin-bottom: 24px;
+}
+
+.task-description{
+  color: #4b5563;
+  padding-top: 8px;
+  font-size: 0.9rem;
+  line-height: 20px;
+}
+
+.employee{
+  display: flex;
+  align-items: center;
+
+  border-top: 1px solid lightgray;
+  padding-top: 10px;
+  padding-left: 10px;
+  font-size: small;
+}
+
+.employee-container{
+  display: flex;
+  width: 95%;
+  justify-content: space-between;
+}
+
+.employee-list{
+  width: 63%;
+  padding-left: 20px;
+  padding-top: 6px;
+  padding-bottom: 10px;
+  background-color: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.6rem;
+  height: fit-content;
+}
+
+.add-employee-form{
+  padding: 20px;
+  width: 30%;
+  background-color: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  font-family: sans-serif;
+}
+
+.add-employee-form p{
+  margin-bottom: 10px;
+}
+
+.employee-list-title{
+  font-family: sans-serif;
+  font-size: large;
+}
+
+.add-employee-title{
+  font-family: sans-serif;
+  font-size: large;
+  height: auto;
+  margin-top: 6px;
+}
+
+.employee-tupple{
+  width: 92%;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.6rem;
+  margin: 10px 0px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.employee-tupple p{
+  margin-top: 0;
+  margin-bottom: 0;
+  font-family: sans-serif;
+}
+
+.avatar{
+  height: 50px;
+  border-radius: 50%;
+  margin-right: 28px;
+}
+
+.employee-email{
+  color:#6b7280;
+  font-size: small;
+}
+
+.employee-email-container{
+  padding-top: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.email-icon{
+  color:#6b7280;
+  height: 16px;
+  width: 16px;
+  margin-right: 2px;
+}
+
+.employee-detail{
+  display: flex;
+}
+
+.add-employee-button{
+    margin-top: 10px;
+    padding: 5px;
+    display: flex;
+    background: #2563eb;
+    border: none;
+    color: white;
+    border-radius: 0.6rem;
+    font-size: medium;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-employee-button p{
+  margin-top: 5px;
+  margin-bottom:5px;
+  padding-top: 2px;
+  padding-left: 10px;
+}
+
+input{
+  padding: 12px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.6rem;  
+}
+
+.scroll{
+  height: 90%;
+  overflow: scroll;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+}
+
+.avatar-task-card{
+  height: 25px;
+  border-radius: 50%;
+  margin-right: 28px;
+
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;              
+  padding: 2px 8px;      
+  font-size: small;       
+  border-radius: 0.4rem;    
+  margin-right: 8px;
+}
+
+.tag-icon{
+  width: 12px;
+  height: 12px;
+}
+
+.tag-color-1{
+  background: #f3e8ff; /* purple-100 */
+  color: #6b21a8;      /* purple-800 */
+}
+
+.tag-color-2{
+  background: #dbeafe; /* blue-100 */
+  color: #1e40af;      /* blue-800 */
+}
+
+.tag-color-3{
+  background: #dcfce7; /* green-100 */
+  color: #166534;      /* green-800 */
+}
+
+.tag-color-4{
+  background: #fef9c3; /* yellow-100 */
+  color: #854d0e;      /* yellow-800 */
+}
+
+.tag-color-5{
+  background: #fce7f3; /* pink-100 */
+  color: #9d174d;      /* pink-800 */
+}
+
+.tag-color-6{
+  background: #e0e7ff; /* indigo-100 */
+  color: #3730a3;      /* indigo-800 */
+
+}
