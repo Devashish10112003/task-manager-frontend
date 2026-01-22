@@ -1,4 +1,7 @@
 import { Trash2,Calendar,Pencil,Tag} from "lucide-react";
+import { useEffect,useState } from "react";
+import { useEmployeeStore } from "../store/useEmployeeStore";
+import type { Task } from "../types/tasks";
 
 interface CardProp{
     title:string,
@@ -12,10 +15,16 @@ interface CardProp{
     assignedUser?:string
 }
 
-//fetch all the employee from backend 
-//make the buttons work
 
 const Card=(prop:CardProp)=>{
+
+    const getEmployees = useEmployeeStore((s) => s.fetchEmployees)
+    useEffect(()=>{
+        getEmployees()
+   },[])
+        
+    const employee=useEmployeeStore((s)=>s.employees);
+    const employeeList=Object.values(employee);
     return(
         <div className="card">
             <div className="card-div-1">
@@ -29,11 +38,11 @@ const Card=(prop:CardProp)=>{
                 </div>
                 <div className="card-div-1-2">
                     <Trash2 className="card-icon" />
-                    <Pencil className="card-icon"/>
+                    <Pencil onClick={()=>{}} className="card-icon"/>
                 </div>
             </div>
             <div className="card-div-5">
-                {prop.tags?.map((tags)=><span className={`tag tag-color-${Math.floor(Math.random()*6)+1}`}><Tag className="tag-icon"></Tag>{tags}</span>)}
+                {prop.tags?.map((tags)=><span className={`tag tag-color-${Math.floor(Math.random()*6)+1}`}><Tag className="card-tag-icon"></Tag>{tags}</span>)}
 
             </div>
             <div className="card-div-2">
@@ -47,20 +56,22 @@ const Card=(prop:CardProp)=>{
             <div className="card-div-3">
                 <div>
                     <p>Assigned to</p>
-                    <select name="" id="">
-                        <option value="">here</option>
-                        <option value="" selected>{prop.assignedUser}</option>
+                    <select value={prop.assignedUser}>
+                        {employeeList.map((employee)=><option>{employee.name}</option>)}
+                        <option value="Unassigned">Unassigned</option>
                     </select>
                 </div>
                 <div>
                     <p>Status</p>
-                    <select name="" id="">
-                        <option value="">here</option>
-                        <option value="" selected>{prop.status}</option>
+                    <select value={prop.status}>
+                        <option key="To Do" value="To Do">To Do</option>
+                        <option key="In Progress" value="In Progress">In Progress</option>
+                        <option key="Review" value="Review">Review</option>
+                        <option key="Done" value="Done">Done</option>
                     </select>
                 </div>
             </div>
-            {prop.assignedUser && <div className="employee">
+            {prop.assignedUser==="Unassigned" ? (null):( <div className="employee">
                 <img className="avatar-task-card"
                             src={`https://api.dicebear.com/9.x/avataaars/svg?seed=${prop.avatar}`}
                             alt="avatar" />
@@ -68,7 +79,7 @@ const Card=(prop:CardProp)=>{
                     {prop.assignedUser}
                 </p>
             </div>
-            }
+            )}
         </div>
     );
 }
