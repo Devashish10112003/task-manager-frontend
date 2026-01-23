@@ -34,20 +34,12 @@ export function mapTaskToCard(
   }
 }
 
+import { statusToDisplay, priorityToDisplay } from '../config/api'
+
 function mapStatus(status: TaskStatus): string {
-  return {
-    TODO: 'To Do',
-    IN_PROGRESS: 'In Progress',
-    REVIEW: 'Review',
-    DONE: 'Done',
-  }[status]
+  return statusToDisplay(status)
 }
 
 function mapPriority(priority: TaskPriority): string {
-  return {
-    LOW: 'Low',
-    MEDIUM: 'Medium',
-    HIGH: 'High',
-    CRITICAL: 'Critical',
-  }[priority]
+  return priorityToDisplay(priority)
 }

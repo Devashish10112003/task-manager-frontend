@@ -1,40 +1,91 @@
-import { Trash2,Mail,CircleMinus } from "lucide-react";
-import { useEffect } from "react";
-import { useEmployeeStore } from "../store/useEmployeeStore";
+import { Trash2, Mail, CircleMinus } from 'lucide-react'
+import { useEmployeeStore } from '../store/useEmployeeStore'
 
-const EmployeeRecord=()=>{
+const EmployeeRecord = () => {
+  const employees = useEmployeeStore((s) => s.employees)
+  const deactivateEmployee = useEmployeeStore((s) => s.deactivateEmployee)
+  const deleteEmployee = useEmployeeStore((s) => s.deleteEmployee)
+  const employeeList = Object.values(employees)
 
-    const getEmployees = useEmployeeStore((s) => s.fetchEmployees)
+  const handleDeactivate = async (id: number) => {
+    if (!confirm('Are you sure you want to deactivate this employee?')) {
+      return
+    }
+    try {
+      await deactivateEmployee(id)
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : 'Failed to deactivate employee'
+      )
+    }
+  }
 
-    useEffect(()=>{
-        getEmployees();
-    },[])
+  const handleDelete = async (id: number) => {
+    if (
+      !confirm(
+        'Are you sure you want to delete this employee? This action cannot be undone.'
+      )
+    ) {
+      return
+    }
+    try {
+      await deleteEmployee(id)
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to delete employee')
+    }
+  }
 
-    const employee=useEmployeeStore((s)=>s.employees);
-    const employeeList = Object.values(employee)
-    return(
-        <div>
-        {employeeList.map((employee)=><div className="employee-tupple">
-            <div className="employee-detail">
-                <img className="avatar" src="https://api.dicebear.com/9.x/avataaars/svg?seed=Leah" alt="avatar" />
-                    <div>
-                        <p>{employee.name}</p>
-                        <div className="employee-email-container">
-                            <Mail className="email-icon"/>
-                            <p className="employee-email">{employee.email}</p>
-                        </div>
-                                
-                    </div>
-            </div>                    
-            <div>
-                <div className="card-div-1-2">
-                    <CircleMinus className="card-icon"></CircleMinus>
-                    <Trash2 className="card-icon" />
-                </div>
-            </div>
-        </div>)}
+  return (
+    <div>
+      {employeeList.length === 0 ? (
+        <div style={{ padding: '1rem', textAlign: 'center' }}>
+          No employees found
         </div>
-    );
+      ) : (
+        employeeList.map((employee) => (
+          <div key={employee.id} className="employee-tupple">
+            <div className="employee-detail">
+              <img
+                className="avatar"
+                src={`https://api.dicebear.com/9.x/avataaars/svg?seed=${employee.name}`}
+                alt="avatar"
+              />
+              <div>
+                <p>{employee.name}</p>
+                <div className="employee-email-container">
+                  <Mail className="email-icon" />
+                  <p className="employee-email">{employee.email}</p>
+                </div>
+                {employee.isDeactivated && (
+                  <p style={{ color: 'orange', fontSize: '0.875rem' }}>
+                    (Deactivated)
+                  </p>
+                )}
+              </div>
+            </div>
+            <div>
+              <div className="card-div-1-2">
+                {!employee.isDeactivated && (
+                  <CircleMinus
+                    className="card-icon"
+                    onClick={() => handleDeactivate(employee.id)}
+                    style={{ cursor: 'pointer' }}
+                    title="Deactivate employee"
+                  />
+                )}
+                <Trash2
+                  className="card-icon"
+                  onClick={() => handleDelete(employee.id)}
+                  style={{ cursor: 'pointer' }}
+                  title="Delete employee"
+                />
+              </div>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  )
 }
 
-export default EmployeeRecord;
+export default EmployeeRecord

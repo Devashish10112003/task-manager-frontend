@@ -1,112 +1,131 @@
-interface Employee {
-  id: number
-  name: string
-}
-
-interface UpdateTaskModalProps {
-  task: {
-    id: number
-    title: string
-    description: string
-    priority: 'low' | 'medium' | 'high' | 'critical'
-    status: 'todo' | 'in-progress' | 'review' | 'done'
-    assignedTo: string | null
-    startDate: string
-    dueDate: string
-    tags: string[]
-  }
-  employees: Employee[]
-  isOpen: boolean
-  onClose: () => void
-  onUpdateTask: (
-    taskId: number,
-    updatedTask: {
-      title: string
-      description: string
-      priority: 'low' | 'medium' | 'high' | 'critical'
-      assignedTo: string | null
-      startDate: string
-      dueDate: string
-      tags: string[]
-    }
-  ) => void
-}
-
 import { useEffect, useState } from 'react'
 import { Plus, X } from 'lucide-react'
+import { useTaskStore } from '../store/useTaskStore'
+import { useEmployeeStore } from '../store/useEmployeeStore'
+import { TASK_PRIORITY, displayToPriority } from '../config/api'
+import type { Task, TaskStatus, TaskPriority } from '../types/tasks'
+
+interface UpdateTaskModalProps {
+  task: Task
+  isOpen: boolean
+  onClose: () => void
+}
 
 export function UpdateTaskModal({
   task,
-  employees,
   isOpen,
   onClose,
-  onUpdateTask,
 }: UpdateTaskModalProps) {
+  const updateTask = useTaskStore((s) => s.updateTask)
+  const employees = useEmployeeStore((s) => s.employees)
+  const employeeList = Object.values(employees)
+
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [priority, setPriority] =
-    useState<'low' | 'medium' | 'high' | 'critical'>('medium')
+  const [priority, setPriority] = useState<TaskPriority>(TASK_PRIORITY.MEDIUM as TaskPriority)
+  const [status, setStatus] = useState<TaskStatus>(task.status)
   const [assignedTo, setAssignedTo] = useState('')
   const [startDate, setStartDate] = useState('')
-  const [dueDate, setDueDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  // 🔑 Prefill form when modal opens
+  // Prefill form when modal opens
   useEffect(() => {
     if (!isOpen) return
 
     setTitle(task.title)
     setDescription(task.description)
     setPriority(task.priority)
-    setAssignedTo(task.assignedTo ?? '')
+    setStatus(task.status)
+    setAssignedTo(task.assignedEmployeeId?.toString() ?? '')
     setStartDate(task.startDate)
-    setDueDate(task.dueDate)
+    setEndDate(task.endDate)
     setTags(task.tags)
     setTagInput('')
+    setError(null)
   }, [task, isOpen])
 
   const handleAddTag = () => {
-    const tag = tagInput.trim().toLowerCase()
+    const tag = tagInput.trim()
     if (tag && !tags.includes(tag)) {
       setTags([...tags, tag])
       setTagInput('')
     }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || !dueDate) return
+    setError(null)
 
-    onUpdateTask(task.id, {
-      title: title.trim(),
-      description: description.trim(),
-      priority,
-      assignedTo: assignedTo || null,
-      startDate,
-      dueDate,
-      tags,
-    })
+    if (!title.trim() || !startDate || !endDate) {
+      setError('Please fill in all required fields')
+      return
+    }
 
-    onClose()
+    setIsSubmitting(true)
+
+    try {
+      await updateTask({
+        ...task,
+        title: title.trim(),
+        description: description.trim(),
+        priority,
+        status,
+        assignedEmployeeId: assignedTo ? parseInt(assignedTo) : null,
+        startDate,
+        endDate,
+        tags,
+      })
+
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update task')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleClose = () => {
+    if (!isSubmitting) {
+      setError(null)
+      onClose()
+    }
   }
 
   if (!isOpen) return null
 
   return (
-    <div className="modal-overlay">
-      <div className="modal">
+    <div className="modal-overlay" onClick={handleClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Update Task</h2>
-          <button className="icon-btn" onClick={onClose}>
+          <button
+            className="icon-btn"
+            onClick={handleClose}
+            disabled={isSubmitting}
+          >
             <X />
           </button>
         </div>
 
         <form className="modal-form" onSubmit={handleSubmit}>
+          {error && (
+            <div className="error-message" style={{ color: 'red', marginBottom: '1rem' }}>
+              {error}
+            </div>
+          )}
+
           <div className="form-group">
             <label>Task Title *</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              disabled={isSubmitting}
+            />
           </div>
 
           <div className="form-group">
@@ -115,6 +134,7 @@ export function UpdateTaskModal({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              disabled={isSubmitting}
             />
           </div>
 
@@ -128,8 +148,13 @@ export function UpdateTaskModal({
                   e.key === 'Enter' && (e.preventDefault(), handleAddTag())
                 }
                 placeholder="Press Enter"
+                disabled={isSubmitting}
               />
-              <button type="button" onClick={handleAddTag}>
+              <button
+                type="button"
+                onClick={handleAddTag}
+                disabled={isSubmitting}
+              >
                 <Plus size={16} />
               </button>
             </div>
@@ -138,7 +163,10 @@ export function UpdateTaskModal({
               {tags.map((tag) => (
                 <span key={tag} className="tag">
                   {tag}
-                  <button onClick={() => setTags(tags.filter((t) => t !== tag))}>
+                  <button
+                    onClick={() => setTags(tags.filter((t) => t !== tag))}
+                    disabled={isSubmitting}
+                  >
                     <X size={12} />
                   </button>
                 </span>
@@ -150,12 +178,29 @@ export function UpdateTaskModal({
             <label>Priority</label>
             <select
               value={priority}
-              onChange={(e) => setPriority(e.target.value as any)}
+              onChange={(e) =>
+                setPriority(displayToPriority(e.target.value) as TaskPriority)
+              }
+              disabled={isSubmitting}
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
+              <option value={TASK_PRIORITY.LOW}>Low</option>
+              <option value={TASK_PRIORITY.MEDIUM}>Medium</option>
+              <option value={TASK_PRIORITY.HIGH}>High</option>
+              <option value={TASK_PRIORITY.CRITICAL}>Critical</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>Status</label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as TaskStatus)}
+              disabled={isSubmitting}
+            >
+              <option value="TODO">To Do</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="REVIEW">Review</option>
+              <option value="DONE">Done</option>
             </select>
           </div>
 
@@ -164,9 +209,10 @@ export function UpdateTaskModal({
             <select
               value={assignedTo}
               onChange={(e) => setAssignedTo(e.target.value)}
+              disabled={isSubmitting}
             >
               <option value="">Unassigned</option>
-              {employees.map((emp) => (
+              {employeeList.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.name}
                 </option>
@@ -180,15 +226,19 @@ export function UpdateTaskModal({
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
+              required
+              disabled={isSubmitting}
             />
           </div>
 
           <div className="form-group">
-            <label>Due Date *</label>
+            <label>End Date *</label>
             <input
               type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              required
+              disabled={isSubmitting}
             />
           </div>
 
@@ -196,12 +246,13 @@ export function UpdateTaskModal({
             <button
               type="button"
               className="btn-secondary"
-              onClick={onClose}
+              onClick={handleClose}
+              disabled={isSubmitting}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary">
-              Save Changes
+            <button type="submit" className="btn-primary" disabled={isSubmitting}>
+              {isSubmitting ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </form>

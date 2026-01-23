@@ -1,87 +1,168 @@
-import { Trash2,Calendar,Pencil,Tag} from "lucide-react";
-import { useEffect,useState } from "react";
-import { useEmployeeStore } from "../store/useEmployeeStore";
-import type { Task } from "../types/tasks";
+import { Trash2, Calendar, Pencil, Tag } from 'lucide-react'
+import { useState } from 'react'
+import { useTaskStore } from '../store/useTaskStore'
+import { useEmployeeStore } from '../store/useEmployeeStore'
+import { UpdateTaskModal } from '../modal/updateTaskModal'
+import { TASK_STATUS, statusToDisplay, displayToStatus } from '../config/api'
+import type { Task, TaskStatus } from '../types/tasks'
 
-interface CardProp{
-    title:string,
-    description:string,
-    startDate:Date,
-    endDate:Date,
-    tags?:string[],
-    priority:string,//enum
-    status:string,//enum
-    avatar?:string,
-    assignedUser?:string
+interface CardProps {
+  title: string
+  description: string
+  startDate: Date
+  endDate: Date
+  tags?: string[]
+  priority: string
+  status: string
+  avatar?: string
+  assignedUser?: string
+  taskId?: number
 }
 
+const Card = ({
+  title,
+  description,
+  startDate,
+  endDate,
+  tags,
+  priority,
+  status,
+  avatar,
+  assignedUser,
+  taskId,
+}: CardProps) => {
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false)
+  const deleteTask = useTaskStore((s) => s.deleteTask)
+  const updateTask = useTaskStore((s) => s.updateTask)
+  const tasks = useTaskStore((s) => s.tasks)
+  const employees = useEmployeeStore((s) => s.employees)
+  const employeeList = Object.values(employees)
 
-const Card=(prop:CardProp)=>{
+  const task = taskId ? tasks.find((t) => t.id === taskId) : null
 
-    const getEmployees = useEmployeeStore((s) => s.fetchEmployees)
-    useEffect(()=>{
-        getEmployees()
-   },[])
-        
-    const employee=useEmployeeStore((s)=>s.employees);
-    const employeeList=Object.values(employee);
-    return(
-        <div className="card">
-            <div className="card-div-1">
-                <div className="card-div-1-1">
-                    <p>
-                        {prop.title}
-                    </p>
-                    <p className="task-description">
-                        {prop.description}
-                    </p>
-                </div>
-                <div className="card-div-1-2">
-                    <Trash2 className="card-icon" />
-                    <Pencil onClick={()=>{}} className="card-icon"/>
-                </div>
-            </div>
-            <div className="card-div-5">
-                {prop.tags?.map((tags)=><span className={`tag tag-color-${Math.floor(Math.random()*6)+1}`}><Tag className="card-tag-icon"></Tag>{tags}</span>)}
+  const handleDelete = async () => {
+    if (!taskId || !confirm('Are you sure you want to delete this task?')) {
+      return
+    }
+    try {
+      await deleteTask(taskId)
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to delete task')
+    }
+  }
 
-            </div>
-            <div className="card-div-2">
-                <p className={`priority ${prop.priority}`}>{prop.priority}</p>
-                <div className="date">
-                    <Calendar className="date-icon"/>
+  const handleStatusChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (!task) return
 
-                    <p>{prop.startDate.toLocaleDateString()}{" "}-{" "}{prop.endDate.toLocaleDateString()}</p>
-                </div>
-            </div>
-            <div className="card-div-3">
-                <div>
-                    <p>Assigned to</p>
-                    <select value={prop.assignedUser}>
-                        {employeeList.map((employee)=><option>{employee.name}</option>)}
-                        <option value="Unassigned">Unassigned</option>
-                    </select>
-                </div>
-                <div>
-                    <p>Status</p>
-                    <select value={prop.status}>
-                        <option key="To Do" value="To Do">To Do</option>
-                        <option key="In Progress" value="In Progress">In Progress</option>
-                        <option key="Review" value="Review">Review</option>
-                        <option key="Done" value="Done">Done</option>
-                    </select>
-                </div>
-            </div>
-            {prop.assignedUser==="Unassigned" ? (null):( <div className="employee">
-                <img className="avatar-task-card"
-                            src={`https://api.dicebear.com/9.x/avataaars/svg?seed=${prop.avatar}`}
-                            alt="avatar" />
-                <p>
-                    {prop.assignedUser}
-                </p>
-            </div>
-            )}
+    const newStatus = displayToStatus(e.target.value) as TaskStatus
+    try {
+      await updateTask({
+        ...task,
+        status: newStatus,
+      })
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to update status')
+    }
+  }
+
+  const handleAssignmentChange = async (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    if (!task) return
+
+    const employeeId = e.target.value ? parseInt(e.target.value) : null
+    try {
+      await updateTask({
+        ...task,
+        assignedEmployeeId: employeeId,
+      })
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to update assignment')
+    }
+  }
+
+  return (
+    <>
+      <div className="card">
+        <div className="card-div-1">
+          <div className="card-div-1-1">
+            <p>{title}</p>
+            <p className="task-description">{description}</p>
+          </div>
+          <div className="card-div-1-2">
+            <Trash2 className="card-icon" onClick={handleDelete} style={{ cursor: 'pointer' }} />
+            <Pencil
+              onClick={() => setIsUpdateModalOpen(true)}
+              className="card-icon"
+              style={{ cursor: 'pointer' }}
+            />
+          </div>
         </div>
-    );
+        <div className="card-div-5">
+          {tags?.map((tag, index) => (
+            <span
+              key={tag}
+              className={`tag tag-color-${(index % 6) + 1}`}
+            >
+              <Tag className="card-tag-icon" />
+              {tag}
+            </span>
+          ))}
+        </div>
+        <div className="card-div-2">
+          <p className={`priority ${priority.toLowerCase()}`}>{priority}</p>
+          <div className="date">
+            <Calendar className="date-icon" />
+            <p>
+              {startDate.toLocaleDateString()} - {endDate.toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+        <div className="card-div-3">
+          <div>
+            <p>Assigned to</p>
+            <select
+              value={task?.assignedEmployeeId?.toString() || ''}
+              onChange={handleAssignmentChange}
+            >
+              <option value="">Unassigned</option>
+              {employeeList.map((employee) => (
+                <option key={employee.id} value={employee.id}>
+                  {employee.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <p>Status</p>
+            <select value={statusToDisplay(status)} onChange={handleStatusChange}>
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Review">Review</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+        </div>
+        {assignedUser !== 'Unassigned' && assignedUser && (
+          <div className="employee">
+            <img
+              className="avatar-task-card"
+              src={`https://api.dicebear.com/9.x/avataaars/svg?seed=${avatar || assignedUser}`}
+              alt="avatar"
+            />
+            <p>{assignedUser}</p>
+          </div>
+        )}
+      </div>
+      {task && (
+        <UpdateTaskModal
+          task={task}
+          isOpen={isUpdateModalOpen}
+          onClose={() => setIsUpdateModalOpen(false)}
+        />
+      )}
+    </>
+  )
 }
 
-export default Card;
+export default Card
