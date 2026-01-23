@@ -351,7 +351,8 @@ header{
   padding-left: 10px;
 }
 
-input{
+.employee-input{
+  width: 90%;
   padding: 12px 10px;
   border: 1px solid #e5e7eb;
   border-radius: 0.6rem;  

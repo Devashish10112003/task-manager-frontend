@@ -52,6 +52,7 @@ const EmployeeForm = () => {
         )}
         <p>Full Name*</p>
         <input
+          className="employee-input"
           type="text"
           placeholder="Enter full name"
           value={name}
@@ -61,6 +62,7 @@ const EmployeeForm = () => {
         />
         <p>Email Address*</p>
         <input
+          className="employee-input"
           type="email"
           placeholder="email@example.com"
           value={email}
