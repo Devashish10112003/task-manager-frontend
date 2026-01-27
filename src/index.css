@@ -342,6 +342,7 @@ header{
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 97%;
 }
 
 .add-employee-button p{
