@@ -8,6 +8,7 @@ import { Plus } from 'lucide-react'
 import { AddTaskModal } from '../modal/addTaskModal'
 import { useEmployeeStore } from '../store/useEmployeeStore'
 import { useTaskStore } from '../store/useTaskStore'
+import { toast } from 'react-toastify'
 
 const HomePage = () => {
   const [tab, setTab] = useState<'tasks' | 'employees'>('tasks')
@@ -26,13 +27,26 @@ const HomePage = () => {
     fetchTasks()
   }, [fetchEmployees, fetchTasks])
 
+  useEffect(() => {
+    if (employeesError) {
+      toast.error(`Employee Error: ${employeesError}`)
+    }
+  }, [employeesError])
+
+  useEffect(() => {
+    if (tasksError) {
+      toast.error(`Task Error: ${tasksError}`)
+    }
+  }, [tasksError])
+
+
   return (
     <div>
       <Header />
       <div className="container">
         <Navigator tab={tab} setTab={setTab} />
         
-        {/* Error messages */}
+        {/* Error messages
         {employeesError && (
           <div style={{ color: 'red', padding: '1rem', marginBottom: '1rem' }}>
             Employee Error: {employeesError}
@@ -42,7 +56,7 @@ const HomePage = () => {
           <div style={{ color: 'red', padding: '1rem', marginBottom: '1rem' }}>
             Task Error: {tasksError}
           </div>
-        )}
+        )} */}
 
         {tab === 'tasks' ? (
           <>

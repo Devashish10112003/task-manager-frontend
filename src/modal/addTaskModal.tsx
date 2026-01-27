@@ -14,6 +14,9 @@ export function AddTaskModal({ isOpen, onClose }: AddTaskModalProps) {
   const createTask = useTaskStore((s) => s.createTask)
   const employees = useEmployeeStore((s) => s.employees)
   const employeeList = Object.values(employees)
+  const activeEmployeeList= employeeList.filter(
+  employee => !employee.isDeactivated
+);
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -184,7 +187,7 @@ export function AddTaskModal({ isOpen, onClose }: AddTaskModalProps) {
               disabled={isSubmitting}
             >
               <option value="">Unassigned</option>
-              {employeeList.map((emp) => (
+              {activeEmployeeList.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.name}
                 </option>

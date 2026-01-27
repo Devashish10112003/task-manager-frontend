@@ -17,8 +17,12 @@ export function UpdateTaskModal({
   onClose,
 }: UpdateTaskModalProps) {
   const updateTask = useTaskStore((s) => s.updateTask)
+  const unassignTask = useTaskStore((s) => s.unassignTask);
   const employees = useEmployeeStore((s) => s.employees)
   const employeeList = Object.values(employees)
+  const activeEmployeeList= employeeList.filter(
+  employee => !employee.isDeactivated
+);
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -32,7 +36,6 @@ export function UpdateTaskModal({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Prefill form when modal opens
   useEffect(() => {
     if (!isOpen) return
 
@@ -68,13 +71,17 @@ export function UpdateTaskModal({
     setIsSubmitting(true)
 
     try {
+      if (assignedTo === '' && task.assignedEmployeeId !== null) {
+        await unassignTask(task.id)
+      }
+
       await updateTask({
         ...task,
         title: title.trim(),
         description: description.trim(),
         priority,
         status,
-        assignedEmployeeId: assignedTo ? parseInt(assignedTo) : null,
+        assignedEmployeeId: assignedTo === '' ? null : parseInt(assignedTo),
         startDate,
         endDate,
         tags,
@@ -212,7 +219,7 @@ export function UpdateTaskModal({
               disabled={isSubmitting}
             >
               <option value="">Unassigned</option>
-              {employeeList.map((emp) => (
+              {activeEmployeeList.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.name}
                 </option>

@@ -34,6 +34,7 @@ const Card = ({
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false)
   const deleteTask = useTaskStore((s) => s.deleteTask)
   const updateTask = useTaskStore((s) => s.updateTask)
+  const unassignTask = useTaskStore((s)=> s.unassignTask)
   const tasks = useTaskStore((s) => s.tasks)
   const employees = useEmployeeStore((s) => s.employees)
   const employeeList = Object.values(employees)
@@ -69,12 +70,17 @@ const Card = ({
     e: React.ChangeEvent<HTMLSelectElement>
   ) => {
     if (!task) return
-
-    const employeeId = e.target.value ? parseInt(e.target.value) : null
+    const value=e.target.value;
     try {
+      if (value === '' && task.assignedEmployeeId !== null) {
+      // 🔥 Explicit unassign endpoint
+      await unassignTask(task.id)
+      return
+    }
+
       await updateTask({
         ...task,
-        assignedEmployeeId: employeeId,
+        assignedEmployeeId: parseInt(value),
       })
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Failed to update assignment')

@@ -1,9 +1,10 @@
-import { Trash2, Mail, CircleMinus } from 'lucide-react'
+import { Trash2, Mail, CircleMinus, CirclePlus } from 'lucide-react'
 import { useEmployeeStore } from '../store/useEmployeeStore'
 
 const EmployeeRecord = () => {
   const employees = useEmployeeStore((s) => s.employees)
   const deactivateEmployee = useEmployeeStore((s) => s.deactivateEmployee)
+  const activateEmployee = useEmployeeStore((s) => s.activateEmployee)
   const deleteEmployee = useEmployeeStore((s) => s.deleteEmployee)
   const employeeList = Object.values(employees)
 
@@ -13,6 +14,19 @@ const EmployeeRecord = () => {
     }
     try {
       await deactivateEmployee(id)
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : 'Failed to deactivate employee'
+      )
+    }
+  }
+
+  const handleActivate = async (id: number) => {
+    if (!confirm('Are you sure you want to activate this employee?')) {
+      return
+    }
+    try {
+      await activateEmployee(id)
     } catch (error) {
       alert(
         error instanceof Error ? error.message : 'Failed to deactivate employee'
@@ -69,6 +83,14 @@ const EmployeeRecord = () => {
                   <CircleMinus
                     className="card-icon"
                     onClick={() => handleDeactivate(employee.id)}
+                    style={{ cursor: 'pointer' }}
+                    title="Deactivate employee"
+                  />
+                )}
+                {employee.isDeactivated && (
+                  <CirclePlus
+                    className="card-icon"
+                    onClick={() => handleActivate(employee.id)}
                     style={{ cursor: 'pointer' }}
                     title="Deactivate employee"
                   />
