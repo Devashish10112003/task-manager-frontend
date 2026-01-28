@@ -21,7 +21,6 @@ const HomePage = () => {
   const employeesError = useEmployeeStore((s) => s.error)
   const tasksError = useTaskStore((s) => s.error)
 
-  // Fetch data on component mount
   useEffect(() => {
     fetchEmployees()
     fetchTasks()
